@@ -12,10 +12,17 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withCache(cacheDirectory: __DIR__ . '/build/cache/rector')
+    /*
+     * `SetList::EARLY_RETURN` is deliberately absent: rector 2.9 dropped the
+     * set and five of the eight rules it carried, so naming it here fails the
+     * run with "Undefined constant" before a single file is analysed. The
+     * three rules that survived are not re-listed by hand — a hand-copied set
+     * drifts from upstream the moment rector moves again, which is the same
+     * failure one release later.
+     */
     ->withSets([
         LevelSetList::UP_TO_PHP_84,
         SetList::CODE_QUALITY,
         SetList::DEAD_CODE,
-        SetList::EARLY_RETURN,
         SetList::TYPE_DECLARATION,
     ]);
