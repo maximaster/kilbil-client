@@ -12,9 +12,10 @@ use Poagen\Runtime\Marshal\Hydrator;
 
 /**
  * Regressions for the vendor's inconsistencies that the schema patches answer:
- * a string `client_id` where the document says integer, `result_text: null` on
- * a successful confirmation-code send, and a reversal whose `processsale`
- * response carries neither `_bill_data` nor the bill presentation fields.
+ * a `client_id` the vendor sends as a string on one installation and as a
+ * number on another, `result_text: null` on a successful confirmation-code
+ * send, and a reversal whose `processsale` response carries neither
+ * `_bill_data` nor the bill presentation fields.
  *
  * Each probe hydrates through the real {@see Hydrator}, the same path an HTTP
  * response takes, so a type regression in `generated/` fails here rather than
@@ -36,6 +37,28 @@ final class KilbilVendorQuirkHydrationTest extends TestCase
 
         self::assertInstanceOf(AddClient200Content::class, $model);
         self::assertSame('4004565', $model->client_id);
+    }
+
+    /**
+     * The live vendor answers `client_id` as a JSON number, not the string the
+     * document used to declare. Declaring only `string` made the generated
+     * constructor reject the body outright, so every `addclient` against that
+     * installation failed to hydrate.
+     */
+    public function testAddClientHydratesTheNumericClientIdTheLiveServerSends(): void
+    {
+        $body = [
+            'success' => 1,
+            '_client_id' => 4004565,
+            'client_id' => 4004565,
+            'result_code' => '0',
+            'result_text' => 'Данные клиента изменены',
+        ];
+
+        $model = new Hydrator()->hydrate(AddClient200Content::class, $body);
+
+        self::assertInstanceOf(AddClient200Content::class, $model);
+        self::assertSame(4004565, $model->client_id);
     }
 
     public function testAskConfirmPhoneHydratesTheNullResultTextTheServerSendsOnSuccess(): void

@@ -1196,7 +1196,10 @@ paths:
                     description: код выполнения
                     example: 1
                   client_id:
-                    type: string
+                    type:
+                    - string
+                    - integer
+                    format: int
                     description: id клиента в лояльности
                     example: 4004565
                   result_code:
